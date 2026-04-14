@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Candidate Intake — The Talent People</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy:    #1B3A5C;
+  --navy2:   #122845;
+  --teal:    #0C7B8B;
+  --teal-lt: #E3F4F6;
+  --gold:    #C9A84C;
+  --sand:    #F7F5F0;
+  --white:   #FFFFFF;
+  --text:    #1C1C2E;
+  --muted:   #6B7280;
+  --border:  #DDE1E7;
+  --red:     #DC2626;
+  --r:       12px;
+  --trans:   0.3s cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--sand);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* TOP BAR */
+.topbar{background:var(--navy2);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;border-bottom:2px solid var(--teal);}
+.topbar-brand{font-family:'Playfair Display',serif;font-size:18px;color:#fff;}
+.topbar-ea{font-size:11px;color:#7BBFC9;letter-spacing:1.5px;text-transform:uppercase;}
+
+/* STEPS BAR */
+.steps-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.steps-bar::-webkit-scrollbar{display:none;}
+.steps-inner{display:flex;align-items:stretch;min-width:max-content;margin:0 auto;max-width:880px;}
+.step-item{display:flex;align-items:center;gap:9px;padding:13px 18px;font-size:12px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;transition:var(--trans);white-space:nowrap;}
+.step-item.active{color:var(--teal);border-bottom-color:var(--teal);}
+.step-item.done{color:var(--navy);}
+.step-dot{width:22px;height:22px;border-radius:50%;background:#E5E7EB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);flex-shrink:0;transition:var(--trans);}
+.step-item.active .step-dot{background:var(--teal);color:#fff;}
+.step-item.done .step-dot{background:var(--navy);color:#fff;font-size:12px;}
+
+/* CONTAINER */
+.container{max-width:660px;margin:0 auto;padding:36px 16px 80px;}
+
+/* PAGE */
+.page{display:none;animation:fadeUp 0.35s ease forwards;}
+.page.active{display:block;}
+.page.back-in{animation:fadeDown 0.35s ease forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-18px);}to{opacity:1;transform:translateY(0);}}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:28px;}
+.page-tag{display:inline-flex;align-items:center;gap:6px;background:var(--teal-lt);color:var(--teal);font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:99px;margin-bottom:10px;}
+.page-title{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,30px);color:var(--navy);line-height:1.2;margin-bottom:6px;}
+.page-sub{font-size:14px;color:var(--muted);line-height:1.6;}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);padding:26px;margin-bottom:16px;}
+.card-title{font-size:12px;font-weight:600;color:var(--navy);text-transform:uppercase;letter-spacing:0.9px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;}
+.field:last-child{margin-bottom:0;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:520px){.field-row{grid-template-columns:1fr;}}
+label.fl{font-size:13px;font-weight:600;color:var(--navy);}
+label.fl .req{color:var(--red);margin-left:2px;}
+label.fl .hint{font-weight:400;color:var(--muted);font-size:12px;}
+input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea{width:100%;padding:11px 14px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--text);background:#FAFAFA;border:1.5px solid var(--border);border-radius:8px;transition:border-color .2s,background .2s,box-shadow .2s;outline:none;-webkit-appearance:none;appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);background:var(--white);box-shadow:0 0 0 3px rgba(12,123,139,.1);}
+textarea{resize:vertical;min-height:88px;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;}
+
+/* PILLS */
+.pills{display:flex;flex-wrap:wrap;gap:8px;}
+.pill{display:flex;align-items:center;gap:7px;padding:8px 16px;border:1.5px solid var(--border);border-radius:99px;font-size:13px;cursor:pointer;transition:var(--trans);user-select:none;background:#FAFAFA;color:var(--text);}
+.pill input{width:13px;height:13px;accent-color:var(--teal);flex-shrink:0;}
+.pill:hover{border-color:var(--teal);background:var(--teal-lt);}
+.pill.on{border-color:var(--teal);background:var(--teal-lt);font-weight:500;color:var(--navy);}
+
+/* ROLE CARDS */
+.role-cards{display:flex;flex-direction:column;gap:12px;}
+.role-card{display:flex;align-items:flex-start;gap:14px;padding:18px 20px;border:2px solid var(--border);border-radius:var(--r);cursor:pointer;transition:var(--trans);background:var(--white);}
+.role-card:hover{border-color:var(--teal);box-shadow:0 2px 12px rgba(12,123,139,.1);}
+.role-card.on{border-color:var(--teal);background:var(--teal-lt);box-shadow:0 2px 16px rgba(12,123,139,.15);}
+.role-radio{margin-top:3px;accent-color:var(--teal);width:16px;height:16px;flex-shrink:0;}
+.role-name{font-size:15px;font-weight:600;color:var(--navy);display:block;margin-bottom:3px;}
+.role-meta{font-size:12px;color:var(--muted);line-height:1.6;}
+.role-tag{display:inline-flex;margin-top:6px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:var(--navy);color:#fff;}
+.role-card.on .role-tag{background:var(--teal);}
+
+/* RATING */
+.rating-rows{display:flex;flex-direction:column;gap:8px;}
+.rating-row{display:flex;align-items:center;padding:10px 14px;background:#FAFAFA;border:1px solid var(--border);border-radius:8px;gap:12px;}
+.rating-lbl{flex:1;font-size:13px;}
+.r-btns{display:flex;gap:5px;}
+.r-btn{width:30px;height:30px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:var(--white);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:var(--trans);user-select:none;}
+.r-btn:hover{border-color:var(--teal);color:var(--teal);}
+.r-btn.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+
+/* INFO / WARN */
+.info-box{background:var(--teal-lt);border-left:3px solid var(--teal);padding:12px 16px;border-radius:0 8px 8px 0;font-size:13px;color:var(--navy);margin-bottom:18px;line-height:1.6;}
+.warn-box{background:#FFF8E6;border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 8px 8px 0;font-size:13px;color:#6B4C00;margin-bottom:18px;line-height:1.6;}
+
+/* CONDITIONAL */
+.conditional{display:none;flex-direction:column;gap:18px;}
+.conditional.show{display:flex;}
+
+/* DIVIDER */
+hr.div{border:none;border-top:1px dashed var(--border);margin:18px 0;}
+
+/* NAV */
+.nav-bar{display:flex;justify-content:space-between;align-items:center;margin-top:28px;gap:12px;}
+.btn-back{display:flex;align-items:center;gap:8px;padding:12px 24px;background:transparent;border:1.5px solid var(--border);border-radius:99px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:var(--trans);}
+.btn-back:hover{border-color:var(--navy);color:var(--navy);}
+.btn-next{display:flex;align-items:center;gap:8px;padding:13px 32px;background:var(--navy);border:none;border-radius:99px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;color:#fff;cursor:pointer;transition:var(--trans);margin-left:auto;}
+.btn-next:hover{background:var(--teal);}
+.btn-next:active{transform:scale(.97);}
+.btn-submit-final{display:flex;align-items:center;gap:8px;padding:15px 40px;background:var(--teal);border:none;border-radius:99px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;color:#fff;cursor:pointer;transition:var(--trans);margin-left:auto;}
+.btn-submit-final:hover{background:var(--navy);}
+.btn-submit-final:disabled{background:var(--muted);cursor:not-allowed;}
+.page-count{font-size:12px;color:var(--muted);font-weight:500;}
+
+/* SUCCESS */
+#successPage{display:none;text-align:center;padding:60px 20px;}
+.success-ring{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--navy));display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:32px;color:#fff;box-shadow:0 8px 32px rgba(12,123,139,.25);}
+.success-h{font-family:'Playfair Display',serif;font-size:28px;color:var(--navy);margin-bottom:12px;}
+.success-p{font-size:15px;color:var(--muted);line-height:1.7;max-width:380px;margin:0 auto;}
+.success-ea{margin-top:20px;font-size:12px;color:#9CA3AF;}
+
+/* FOOTER */
+.footer{text-align:center;padding:20px;font-size:11px;color:#9CA3AF;line-height:1.8;border-top:1px solid var(--border);margin-top:40px;}
+
+/* SHAKE */
+@keyframes shake{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+.shake{animation:shake .4s ease;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">The Talent People</div>
+  <div class="topbar-ea">EA Licence No: 24C2589</div>
+</div>
+
+<div class="steps-bar">
+  <div class="steps-inner" id="stepsInner"></div>
+</div>
+
+<div class="container">
+<form id="mainForm" action="https://formspree.io/f/mqegogdp" method="POST" novalidate>
+
+<!-- PAGE 1: ROLE SELECTION -->
+<div class="page active" id="page-1">
+  <div class="page-header">
+    <div class="page-tag">Step 1 of 8</div>
+    <div class="page-title">Which role are you applying for?</div>
+    <div class="page-sub">Select the position that matches your application. Your role-specific questions will be shown later.</div>
+  </div>
+  <div class="role-cards">
+    <label class="role-card" id="rc-ict">
+      <input class="role-radio" type="radio" name="role" value="ICT Trainer — North Spring Primary School (Sengkang)" required onchange="setRole('ict',this)"/>
+      <div><span class="role-name">ICT Trainer</span><span class="role-meta">North Spring Primary School · Sengkang<br/>1 July 2026 – 31 December 2027 · 18-month contract</span><span class="role-tag">1 headcount</span></div>
+    </label>
+    <label class="role-card" id="rc-disc">
+      <input class="role-radio" type="radio" name="role" value="Disciplinary Support Officer — Northbrooks Secondary School (Yishun)" onchange="setRole('disc',this)"/>
+      <div><span class="role-name">Disciplinary Support Officer</span><span class="role-meta">Northbrooks Secondary School · Yishun<br/>1 May – 31 Dec 2026 + option year · SC/PR only</span><span class="role-tag">1 headcount</span></div>
+    </label>
+    <label class="role-card" id="rc-seo">
+      <input class="role-radio" type="radio" name="role" value="Student Engagement Officer — Canberra Primary School (Sembawang)" onchange="setRole('seo',this)"/>
+      <div><span class="role-name">Student Engagement Officer</span><span class="role-meta">Canberra Primary School · Sembawang<br/>4 May – 20 November 2026 · School terms only</span><span class="role-tag">3 headcounts</span></div>
+    </label>
+    <label class="role-card" id="rc-sso">
+      <input class="role-radio" type="radio" name="role" value="Student Support Officer cum Receptionist — Chua Chu Kang Secondary School (West)" onchange="setRole('sso',this)"/>
+      <div><span class="role-name">Student Support Officer cum Receptionist</span><span class="role-meta">Chua Chu Kang Secondary School · West<br/>1 June 2026 – 30 June 2027 + option year</span><span class="role-tag">1 headcount</span></div>
+    </label>
+  </div>
+  <div class="nav-bar">
+    <div class="page-count">Page 1 of 8</div>
+    <button type="button" class="btn-next" onclick="advance(2)">Continue →</button>
+  </div>
+</div>
+
+<!-- PAGE 2: PERSONAL PARTICULARS -->
+<div class="page" id="page-2">
+  <div class="page-header">
+    <div class="page-tag">Step 2 of 8</div>
+    <div class="page-title">Personal Particulars</div>
+    <div class="page-sub">Please provide your details exactly as they appear on your NRIC or FIN.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Identity</div>
+    <div class="field-row">
+      <div class="field"><label class="fl">Full Name <span class="hint">(as in NRIC/FIN)</span><span class="req">*</span></label><input type="text" name="full_name" placeholder="e.g. Tan Mei Ling" required/></div>
+      <div class="field"><label class="fl">NRIC / FIN <span class="hint">(last 4 characters)</span><span class="req">*</span></label><input type="text" name="nric_last4" placeholder="e.g. 123A" maxlength="4" required/></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label class="fl">Nationality<span class="req">*</span></label><input type="text" name="nationality" placeholder="e.g. Singaporean" required/></div>
+      <div class="field"><label class="fl">Residency Status<span class="req">*</span></label>
+        <select name="residency_status" required>
+          <option value="" disabled selected>Select</option>
+          <option>Singapore Citizen</option><option>Permanent Resident</option><option>Employment Pass</option><option>S Pass</option><option>Work Permit</option><option>Long Term Visit Pass</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label class="fl">Date of Birth<span class="req">*</span></label><input type="date" name="dob" required/></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Contact Details</div>
+    <div class="field-row">
+      <div class="field"><label class="fl">Contact Number<span class="req">*</span></label><input type="tel" name="contact_number" placeholder="+65 9XXX XXXX" required/></div>
+      <div class="field"><label class="fl">Email Address<span class="req">*</span></label><input type="email" name="email" placeholder="you@email.com" required/></div>
+    </div>
+    <div class="field"><label class="fl">Current Residential Area<span class="req">*</span></label><input type="text" name="residential_area" placeholder="e.g. Woodlands, Tampines, Jurong West" required/></div>
+    <hr class="div"/>
+<div class="field-row">
+  <div class="field"><label class="fl">Current Monthly Salary (SGD)<span class="req">*</span></label><input type="text" name="current_salary" placeholder="e.g. 2,800" required/></div>
+  <div class="field"><label class="fl">Expected Monthly Salary (SGD)<span class="req">*</span></label><input type="text" name="expected_salary" placeholder="e.g. 3,000" required/></div>
+</div>
+    <div class="field"><label class="fl">Preferred Mode of Communication<span class="req">*</span></label>
+      <div class="pills">
+        <label class="pill"><input type="radio" name="comm_pref" value="WhatsApp" required/> WhatsApp</label>
+        <label class="pill"><input type="radio" name="comm_pref" value="Phone Call"/> Phone Call</label>
+        <label class="pill"><input type="radio" name="comm_pref" value="Email"/> Email</label>
+      </div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button type="button" class="btn-back" onclick="retreat(1)">← Back</button>
+    <div class="page-count">Page 2 of 8</div>
+    <button type="button" class="btn-next" onclick="advance(3)">Continue →</button>
+  </div>
+</div>
+
+<!-- PAGE 3: AVAILABILITY -->
+<div class="page" id="page-3">
+  <div class="page-header">
+    <div class="page-tag">Step 3 of 8</div>
+    <div class="page-title">Availability</div>
+    <div class="page-sub">Help us understand when you can start and any constraints on your availability.</div>
+  </div>
+  <div class="card">
+    <div class="field"><label class="fl">Are you currently employed?<span class="req">*</span></label>
+      <div class="pills">
+        <label class="pill"><input type="radio" name="currently_employed" value="Yes" required onchange="show('notice_wrap')"/> Yes</label>
+        <label class="pill"><input type="radio" name="currently_employed" value="No" onchange="hide('notice_wrap')"/> No</label>
+      </div>
+    </div>
+    <div class="conditional" id="notice_wrap">
+      <div class="field"><label class="fl">Current Notice Period</label>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="notice_period" value="Immediate"/> Immediate</label>
+          <label class="pill"><input type="radio" name="notice_period" value="1 week"/> 1 week</label>
+          <label class="pill"><input type="radio" name="notice_period" value="2 weeks"/> 2 weeks</label>
+          <label class="pill"><input type="radio" name="notice_period" value="1 month"/> 1 month</label>
+          <label class="pill"><input type="radio" name="notice_period" value="More than 1 month"/> More than 1 month</label>
+        </div>
+      </div>
+    </div>
+    <hr class="div"/>
+    <div class="field"><label class="fl">Earliest Available Start Date<span class="req">*</span></label><input type="date" name="earliest_start" required/></div>
+    <hr class="div"/>
+    <div class="field"><label class="fl">Are you able to commit to the full contract duration?<span class="req">*</span></label>
+      <div class="pills">
+        <label class="pill"><input type="radio" name="full_contract" value="Yes" required onchange="hide('contract_explain')"/> Yes</label>
+        <label class="pill"><input type="radio" name="full_contract" value="No — I have constraints" onchange="show('contract_explain')"/> No — I have constraints</label>
+      </div>
+    </div>
+    <div class="conditional" id="contract_explain">
+      <div class="field"><label class="fl">Please explain</label><textarea name="contract_constraints" placeholder="e.g. I am only available until October due to..."></textarea></div>
+    </div>
+    <hr class="div"/>
+    <div class="field"><label class="fl">Are you able to work on-site at the school 5 days a week?<span class="req">*</span></label>
+      <div class="pills">
+        <label class="pill"><input type="radio" name="onsite" value="Yes" required/> Yes</label>
+        <label class="pill"><input type="radio" name="onsite" value="No"/> No</label>
+      </div>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button type="button" class="btn-back" onclick="retreat(2)">← Back</button>
+    <div class="page-count">Page 3 of 8</div>
+    <button type="button" class="btn-next" onclick="advance(4)">Continue →</button>
+  </div>
+</div>
+
+<!-- PAGE 4: QUALIFICATIONS -->
+<div class="page" id="page-4">
+  <div class="page-header">
+    <div class="page-tag">Step 4 of 8</div>
+    <div class="page-title">Qualifications</div>
+    <div class="page-sub">Tell us about your educational background and any relevant certifications.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Education</div>
+    <div class="field"><label class="fl">Highest Educational Qualification<span class="req">*</span></label>
+      <select name="highest_qual" required>
+        <option value="" disabled selected>Select qualification</option>
+        <option>Below O-Level</option><option>N-Level</option><option>O-Level</option><option>A-Level / IB</option><option>Diploma</option><option>Advanced / Specialist Diploma</option><option>Degree</option><option>Postgraduate (Masters / PhD)</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field"><label class="fl">Institution Name<span class="req">*</span></label><input type="text" name="institution" placeholder="e.g. Singapore Polytechnic" required/></div>
+      <div class="field"><label class="fl">Year of Graduation<span class="req">*</span></label><input type="text" name="grad_year" placeholder="e.g. 2019" required/></div>
+    </div>
+    <div class="field"><label class="fl">Course / Field of Study<span class="req">*</span></label><input type="text" name="field_of_study" placeholder="e.g. Diploma in Multimedia Design" required/></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Certifications</div>
+    <div class="field"><label class="fl">Any other relevant certifications <span class="hint">(optional)</span></label>
+      <textarea name="certifications" placeholder="e.g. MOE registration, NAC-AEP, First Aid (Standard), NICF, Enterprise Design Thinking..."></textarea>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button type="button" class="btn-back" onclick="retreat(3)">← Back</button>
+    <div class="page-count">Page 4 of 8</div>
+    <button type="button" class="btn-next" onclick="advance(5)">Continue →</button>
+  </div>
+</div>
+
+<!-- PAGE 5: WORK EXPERIENCE -->
+<div class="page" id="page-5">
+  <div class="page-header">
+    <div class="page-tag">Step 5 of 8</div>
+    <div class="page-title">Work Experience</div>
+    <div class="page-sub">Tell us about your professional background, especially any school-related experience.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Overview</div>
+    <div class="field"><label class="fl">Total Years of Work Experience<span class="req">*</span></label>
+      <select name="total_exp_years" required>
+        <option value="" disabled selected>Select range</option>
+        <option>Less than 1 year</option><option>1 – 2 years</option><option>3 – 5 years</option><option>6 – 10 years</option><option>More than 10 years</option>
+      </select>
+    </div>
+    <div class="field"><label class="fl">Have you worked in a school environment before?<span class="req">*</span></label>
+      <div class="pills">
+        <label class="pill"><input type="radio" name="school_exp" value="Yes" required onchange="show('school_exp_details')"/> Yes</label>
+        <label class="pill"><input type="radio" name="school_exp" value="No" onchange="hide('school_exp_details')"/> No</label>
+      </div>
+    </div>
+    <div class="conditional" id="school_exp_details">
+      <div class="field"><label class="fl">School Name(s)</label><input type="text" name="school_names" placeholder="e.g. Woodlands Primary, Yishun Secondary"/></div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Role(s) Held</label><input type="text" name="school_roles" placeholder="e.g. Admin Officer, Relief Teacher"/></div>
+        <div class="field"><label class="fl">Duration</label><input type="text" name="school_duration" placeholder="e.g. Jan 2022 – Dec 2023"/></div>
+      </div>
+      <div class="field"><label class="fl">School Level</label>
+        <div class="pills">
+          <label class="pill"><input type="checkbox" name="school_level" value="Primary"/> Primary</label>
+          <label class="pill"><input type="checkbox" name="school_level" value="Secondary"/> Secondary</label>
+          <label class="pill"><input type="checkbox" name="school_level" value="JC / ITE / Poly"/> JC / ITE / Poly</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Most Recent Role</div>
+    <div class="field-row">
+      <div class="field"><label class="fl">Most Recent Employer<span class="req">*</span></label><input type="text" name="recent_employer" placeholder="Company or school name" required/></div>
+      <div class="field"><label class="fl">Role Title<span class="req">*</span></label><input type="text" name="recent_role" placeholder="e.g. Admin Officer" required/></div>
+    </div>
+    <div class="field"><label class="fl">Key Responsibilities <span class="hint">(brief)</span><span class="req">*</span></label><textarea name="recent_responsibilities" placeholder="Briefly describe your main duties..." required></textarea></div>
+    <div class="field"><label class="fl">Reason for Leaving / Looking<span class="req">*</span></label><input type="text" name="reason_leaving" placeholder="e.g. Contract ended, seeking new opportunity" required/></div>
+  </div>
+  <div class="nav-bar">
+    <button type="button" class="btn-back" onclick="retreat(4)">← Back</button>
+    <div class="page-count">Page 5 of 8</div>
+    <button type="button" class="btn-next" onclick="advance(6)">Continue →</button>
+  </div>
+</div>
+
+<!-- PAGE 6: ROLE-SPECIFIC -->
+<div class="page" id="page-6">
+  <div class="page-header">
+    <div class="page-tag">Step 6 of 8</div>
+    <div class="page-title" id="rolePageTitle">Role-Specific Questions</div>
+    <div class="page-sub" id="rolePageSub">These questions are tailored to the role you selected.</div>
+  </div>
+
+  <!-- ICT TRAINER -->
+  <div id="qs-ict" style="display:none">
+    <div class="card"><div class="card-title">Adobe Suite</div><div class="info-box">Rate yourself 1 (Basic) to 5 (Expert).</div><div class="rating-rows" id="rr-adobe"></div></div>
+    <div class="card"><div class="card-title">Apple Suite</div><div class="rating-rows" id="rr-apple"></div></div>
+    <div class="card"><div class="card-title">Other Tools</div><div class="rating-rows" id="rr-other"></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Do you use any AI-related tools? <span class="hint">(e.g. Adobe Firefly, Midjourney, CapCut AI)</span><span class="req">*</span></label>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="uses_ai_tools" value="Yes" onchange="show('ai_tools_detail')"/> Yes</label>
+          <label class="pill"><input type="radio" name="uses_ai_tools" value="No" onchange="hide('ai_tools_detail')"/> No</label>
+        </div>
+      </div>
+      <div class="conditional" id="ai_tools_detail"><div class="field"><label class="fl">List the AI tools you use</label><input type="text" name="ai_tools_list" placeholder="e.g. Adobe Firefly, Midjourney, CapCut AI, ChatGPT"/></div></div>
+    </div>
+    <div class="card"><div class="card-title">Experience</div>
+      <div class="field"><label class="fl">Have you handled photography or videography in a professional or teaching context?<span class="req">*</span></label>
+        <div class="pills"><label class="pill"><input type="radio" name="photo_video_exp" value="Yes" onchange="show('photo_video_detail')"/> Yes</label><label class="pill"><input type="radio" name="photo_video_exp" value="No" onchange="hide('photo_video_detail')"/> No</label></div>
+      </div>
+      <div class="conditional" id="photo_video_detail"><div class="field"><label class="fl">Brief description</label><textarea name="photo_video_details" placeholder="e.g. Taught Videography under MOE-IRS; produced event recap videos..."></textarea></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Have you managed or administered a Learning Management System (LMS)?<span class="req">*</span></label>
+        <div class="pills"><label class="pill"><input type="radio" name="lms_exp" value="Yes" onchange="show('lms_detail')"/> Yes</label><label class="pill"><input type="radio" name="lms_exp" value="No" onchange="hide('lms_detail')"/> No</label></div>
+      </div>
+      <div class="conditional" id="lms_detail"><div class="field"><label class="fl">Which LMS and your role</label><input type="text" name="lms_details" placeholder="e.g. LEARNet at ST Engineering — course setup, UAT, user training"/></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Have you conducted ICT or media training for students or teachers?<span class="req">*</span></label>
+        <div class="pills"><label class="pill"><input type="radio" name="ict_training_exp" value="Yes" onchange="show('ict_train_detail')"/> Yes</label><label class="pill"><input type="radio" name="ict_training_exp" value="No" onchange="hide('ict_train_detail')"/> No</label></div>
+      </div>
+      <div class="conditional" id="ict_train_detail"><div class="field"><label class="fl">Brief description</label><textarea name="ict_training_details" placeholder="e.g. Delivered Stop-motion and Canva workshops to primary school students under MOE-IRS..."></textarea></div></div>
+    </div>
+    <div class="card"><div class="card-title">Portfolio</div>
+      <div class="field"><label class="fl">Do you have a portfolio or media work samples to present at interview?<span class="req">*</span></label>
+        <div class="pills"><label class="pill"><input type="radio" name="portfolio_ready" value="Yes — ready to present"/> Yes — ready</label><label class="pill"><input type="radio" name="portfolio_ready" value="In progress"/> In progress</label><label class="pill"><input type="radio" name="portfolio_ready" value="No"/> No</label></div>
+      </div>
+      <div class="field"><label class="fl">Portfolio link <span class="hint">(optional)</span></label><input type="text" name="portfolio_link" placeholder="https://..."/></div>
+    </div>
+  </div>
+
+  <!-- DISCIPLINARY OFFICER -->
+  <div id="qs-disc" style="display:none">
+    <div class="warn-box">⚠️ This role is open to Singapore Citizens and Permanent Residents only. Please confirm eligibility below.</div>
+    <div class="card"><div class="card-title">Eligibility</div>
+      <div class="field"><label class="fl">Are you a Singapore Citizen or Permanent Resident?<span class="req">*</span></label>
+        <div class="pills"><label class="pill"><input type="radio" name="sc_pr_confirm" value="Yes — SC or PR"/> Yes</label><label class="pill"><input type="radio" name="sc_pr_confirm" value="No"/> No</label></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">School Discipline Experience</div>
+      <div class="field"><label class="fl">Have you worked in a secondary school in a discipline or student management role?<span class="req">*</span></label>
+        <div class="pills"><label class="pill"><input type="radio" name="disc_school_exp" value="Yes" onchange="show('disc_school_detail')"/> Yes</label><label class="pill"><input type="radio" name="disc_school_exp" value="No" onchange="hide('disc_school_detail')"/> No</label></div>
+      </div>
+      <div class="conditional" id="disc_school_detail"><div class="field"><label class="fl">School name, role and duration</label><input type="text" name="disc_school_info" placeholder="e.g. Yishun Secondary — Discipline Support Officer, Jan 2021 – Dec 2023"/></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Years of experience specifically managing student discipline<span class="req">*</span></label>
+        <select name="discipline_years"><option value="" disabled selected>Select</option><option>Less than 1 year</option><option>1 – 2 years</option><option>3 – 5 years</option><option>More than 5 years</option></select>
+      </div>
+    </div>
+    <div class="card"><div class="card-title">Specific Duties</div>
+      <div class="field"><label class="fl">Have you conducted house visits or parent follow-up calls in a school role?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="house_visits" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="house_visits" value="No"/> No</label></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Have you managed a detention or in-house suspension process?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="detention_exp" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="detention_exp" value="No"/> No</label></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Are you comfortable patrolling school premises and conducting student spot-checks?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="patrol_comfort" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="patrol_comfort" value="No"/> No</label></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Have you written investigation or case management reports?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="report_writing" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="report_writing" value="No"/> No</label></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Describe how you handled a difficult student discipline situation<span class="req">*</span></label><textarea name="discipline_example" placeholder="Describe the situation, how you handled it, and the outcome..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- STUDENT ENGAGEMENT OFFICER -->
+  <div id="qs-seo" style="display:none">
+    <div class="info-box">This role operates during school terms only. School holidays are non-working periods.</div>
+    <div class="card"><div class="card-title">MOE Registration &amp; Qualifications</div>
+      <div class="field"><label class="fl">Are you registered with MOE?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="moe_registered" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="moe_registered" value="Applied — Pending"/> Applied / Pending</label><label class="pill"><input type="radio" name="moe_registered" value="No"/> No</label></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Do you hold a Diploma or higher?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="diploma_held" value="Yes" onchange="show('diploma_detail')"/> Yes</label><label class="pill"><input type="radio" name="diploma_held" value="No" onchange="hide('diploma_detail')"/> No</label></div></div>
+      <div class="conditional" id="diploma_detail"><div class="field"><label class="fl">Field of study</label><input type="text" name="diploma_study" placeholder="e.g. Diploma in Social Work, Psychology, Youth Work"/></div></div>
+    </div>
+    <div class="card"><div class="card-title">Student Engagement Experience</div>
+      <div class="field"><label class="fl">Have you worked with primary school students in a welfare, engagement, or discipline support capacity?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="primary_student_exp" value="Yes" onchange="show('primary_exp_detail')"/> Yes</label><label class="pill"><input type="radio" name="primary_student_exp" value="No" onchange="hide('primary_exp_detail')"/> No</label></div></div>
+      <div class="conditional" id="primary_exp_detail"><div class="field"><label class="fl">Role and duration</label><input type="text" name="primary_exp_info" placeholder="e.g. Student Engagement Officer, Sembawang Primary, Jun 2023 – Dec 2024"/></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Are you comfortable with on-ground duties — canteen, traffic, school patrols?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="ground_duties" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="ground_duties" value="No"/> No</label></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Have you been involved in student case management (fact-finding, parent engagement, follow-ups)?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="case_mgmt_exp" value="Yes" onchange="show('case_mgmt_detail')"/> Yes</label><label class="pill"><input type="radio" name="case_mgmt_exp" value="No" onchange="hide('case_mgmt_detail')"/> No</label></div></div>
+      <div class="conditional" id="case_mgmt_detail"><div class="field"><label class="fl">Brief description</label><textarea name="case_mgmt_details" placeholder="Describe your involvement in student case management..."></textarea></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">How do you approach students with behavioural or social-emotional challenges?<span class="req">*</span></label><textarea name="behavioural_approach" placeholder="Describe your approach and any relevant experience..."></textarea></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Are you comfortable working school terms only (school holidays = non-working)?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="term_only_ok" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="term_only_ok" value="No — I have concerns"/> No — I have concerns</label></div></div>
+    </div>
+  </div>
+
+  <!-- SSO CUM RECEPTIONIST -->
+  <div id="qs-sso" style="display:none">
+    <div class="card"><div class="card-title">Qualifications &amp; Experience</div>
+      <div class="field"><label class="fl">Do you hold a minimum GCE A-Level or equivalent?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="alevel_held" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="alevel_held" value="No"/> No</label></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Years of front counter or reception experience<span class="req">*</span></label>
+        <select name="reception_years"><option value="" disabled selected>Select</option><option>Less than 1 year</option><option>1 – 2 years</option><option>3 – 5 years</option><option>More than 5 years</option></select>
+      </div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Have you worked in a school admin or front office environment?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="school_admin_exp" value="Yes" onchange="show('school_admin_detail')"/> Yes</label><label class="pill"><input type="radio" name="school_admin_exp" value="No" onchange="hide('school_admin_detail')"/> No</label></div></div>
+      <div class="conditional" id="school_admin_detail"><div class="field"><label class="fl">School name and role</label><input type="text" name="school_admin_info" placeholder="e.g. Chua Chu Kang Primary — Admin Assistant, 2021–2023"/></div></div>
+    </div>
+    <div class="card"><div class="card-title">Skills &amp; Proficiency</div>
+      <div class="field"><label class="fl">Proficiency Ratings <span class="hint">(1 = Basic, 5 = Expert)</span></label><div class="rating-rows" id="rr-sso"></div></div>
+    </div>
+    <div class="card"><div class="card-title">Role Fit</div>
+      <div class="field"><label class="fl">Are you comfortable managing multiple tasks simultaneously (calls, attendance, walk-in visitors at once)?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="multitask_ok" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="multitask_ok" value="No"/> No</label></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Have you handled student admin tasks (attendance tracking, early release, incident recording)?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="student_admin_exp" value="Yes" onchange="show('student_admin_detail')"/> Yes</label><label class="pill"><input type="radio" name="student_admin_exp" value="No" onchange="hide('student_admin_detail')"/> No</label></div></div>
+      <div class="conditional" id="student_admin_detail"><div class="field"><label class="fl">Brief description</label><textarea name="student_admin_details" placeholder="e.g. Managed attendance data entry and early release tracking at the front counter..."></textarea></div></div>
+      <hr class="div"/>
+      <div class="field"><label class="fl">Are you comfortable with a daily end time of 6:00pm on weekdays?<span class="req">*</span></label><div class="pills"><label class="pill"><input type="radio" name="sixpm_ok" value="Yes"/> Yes</label><label class="pill"><input type="radio" name="sixpm_ok" value="No — I have constraints"/> No — I have constraints</label></div></div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button type="button" class="btn-back" onclick="retreat(5)">← Back</button>
+    <div class="page-count">Page 6 of 8</div>
+    <button type="button" class="btn-next" onclick="advance(7)">Continue →</button>
+  </div>
+</div>
+
+<!-- PAGE 7: SELF-ASSESSMENT -->
+<div class="page" id="page-7">
+  <div class="page-header">
+    <div class="page-tag">Step 7 of 8</div>
+    <div class="page-title">About You</div>
+    <div class="page-sub">A few short questions to help the school understand your motivation and fit.</div>
+  </div>
+  <div class="card">
+    <div class="field"><label class="fl">Why are you interested in working in a school environment?<span class="req">*</span></label><textarea name="school_motivation" placeholder="Share what draws you to working in a school..." required></textarea></div>
+    <hr class="div"/>
+    <div class="field"><label class="fl">What do you consider your strongest attribute for this role?<span class="req">*</span></label><textarea name="strongest_attribute" placeholder="e.g. Strong ability to connect with students, high attention to detail, technical multimedia skills..." required></textarea></div>
+    <hr class="div"/>
+    <div class="field"><label class="fl">Is there anything that may affect your ability to perform this role? <span class="hint">(health, transport, other commitments — optional)</span></label><textarea name="constraints" placeholder="e.g. No constraints. / I commute from Jurong and have no issues with the 7:30am start."></textarea></div>
+  </div>
+  <div class="nav-bar">
+    <button type="button" class="btn-back" onclick="retreat(6)">← Back</button>
+    <div class="page-count">Page 7 of 8</div>
+    <button type="button" class="btn-next" onclick="advance(8)">Continue →</button>
+  </div>
+</div>
+
+<!-- PAGE 8: DECLARATION -->
+<div class="page" id="page-8">
+  <div class="page-header">
+    <div class="page-tag">Step 8 of 8</div>
+    <div class="page-title">Declaration &amp; Submit</div>
+    <div class="page-sub">Please review and confirm before submitting your application.</div>
+  </div>
+  <div class="card">
+    <div class="info-box" style="margin-bottom:0;font-size:13px;line-height:1.8;">
+      I confirm that all information provided is accurate and complete. I consent to <strong>The Talent People (EA Licence No: 24C2589)</strong> collecting, using, and sharing my personal data with prospective school clients for the purpose of this job application, in accordance with the <strong>Personal Data Protection Act (PDPA)</strong>.
+    </div>
+  </div>
+  <div class="card">
+    <div class="field"><label class="fl">Full Name <span class="hint">(type as digital signature)</span><span class="req">*</span></label><input type="text" name="declaration_name" placeholder="Type your full name to confirm" required/></div>
+    <div class="field"><label class="fl">Today's Date<span class="req">*</span></label><input type="date" name="declaration_date" required/></div>
+    <div class="field">
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--text);font-weight:400;">
+        <input type="checkbox" name="pdpa_consent" value="Agreed" required style="margin-top:3px;accent-color:var(--teal);flex-shrink:0;width:16px;height:16px;"/>
+        <span>I have read and agree to the above declaration and consent to The Talent People collecting and using my personal data for recruitment purposes.</span>
+      </label>
+    </div>
+  </div>
+  <div class="nav-bar">
+    <button type="button" class="btn-back" onclick="retreat(7)">← Back</button>
+    <div class="page-count">Page 8 of 8</div>
+    <button type="submit" class="btn-submit-final" id="submitBtn">Submit Application ✓</button>
+  </div>
+</div>
+
+</form>
+
+<!-- SUCCESS -->
+<div id="successPage">
+  <div class="success-ring">✓</div>
+  <div class="success-h">Application Received</div>
+  <div class="success-p">Thank you for submitting your application.<br/>The Talent People will be in touch with you shortly.</div>
+  <div class="success-ea">EA Licence No: 24C2589</div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  The Talent People &nbsp;·&nbsp; EA Licence No: 24C2589<br/>
+  Your data is collected in accordance with the Personal Data Protection Act (PDPA).<br/>
+  © 2026 The Talent People. All rights reserved.
+</div>
+
+<script>
+const STEPS=[{n:1,l:'Role'},{n:2,l:'Particulars'},{n:3,l:'Availability'},{n:4,l:'Qualifications'},{n:5,l:'Experience'},{n:6,l:'Role Questions'},{n:7,l:'About You'},{n:8,l:'Declaration'}];
+let cur=1, role=null;
+
+function buildSteps(){
+  document.getElementById('stepsInner').innerHTML=STEPS.map(s=>`<div class="step-item ${s.n===1?'active':''}" id="st-${s.n}"><div class="step-dot">${s.n}</div><span>${s.l}</span></div>`).join('');
+}
+function syncSteps(p){
+  STEPS.forEach(s=>{const el=document.getElementById('st-'+s.n);el.className='step-item';if(s.n<p)el.classList.add('done');if(s.n===p)el.classList.add('active');});
+  const a=document.getElementById('st-'+p);if(a)a.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  // Update done dot to checkmark
+  STEPS.forEach(s=>{if(s.n<p){const dot=document.querySelector('#st-'+s.n+' .step-dot');if(dot)dot.textContent='✓';}else{const dot=document.querySelector('#st-'+s.n+' .step-dot');if(dot&&dot.textContent==='✓')dot.textContent=s.n;}});
+}
+
+function advance(to){if(!validate(cur))return;goTo(to,false);}
+function retreat(to){goTo(to,true);}
+function goTo(to,back){
+  document.getElementById('page-'+cur).classList.remove('active');
+  const next=document.getElementById('page-'+to);
+  next.classList.remove('back-in');
+  if(back)next.classList.add('back-in');
+  next.classList.add('active');
+  cur=to;syncSteps(to);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function validate(p){
+  const pg=document.getElementById('page-'+p);
+  if(!pg)return true;
+  let ok=true;
+  pg.querySelectorAll('[required]').forEach(el=>{
+    if(!el.offsetParent&&el.type!=='hidden')return;
+    if(el.type==='radio'){
+      const checked=[...pg.querySelectorAll(`[name="${el.name}"]`)].some(r=>r.checked);
+      if(!checked){ok=false;const w=el.closest('.pills')||el.closest('.field');if(w){w.classList.add('shake');setTimeout(()=>w.classList.remove('shake'),500);}}
+    } else if(el.type==='checkbox'){
+      if(!el.checked){ok=false;el.closest('.field')?.classList.add('shake');setTimeout(()=>el.closest('.field')?.classList.remove('shake'),500);}
+    } else {
+      if(!el.value.trim()){ok=false;el.style.borderColor='var(--red)';el.classList.add('shake');setTimeout(()=>{el.classList.remove('shake');el.style.borderColor='';},500);}
+    }
+  });
+  if(p===1&&!role){document.querySelector('.role-cards').classList.add('shake');setTimeout(()=>document.querySelector('.role-cards').classList.remove('shake'),500);ok=false;}
+  return ok;
+}
+
+function setRole(r,inp){
+  role=r;
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('on'));
+  inp.closest('.role-card').classList.add('on');
+  ['ict','disc','seo','sso'].forEach(x=>{const el=document.getElementById('qs-'+x);if(el)el.style.display=x===r?'block':'none';});
+  const T={ict:['ICT Trainer — Role Questions','Questions specific to the ICT Trainer role at North Spring Primary.'],disc:['Disciplinary Officer — Role Questions','Questions specific to the Disciplinary Support Officer role at Northbrooks Secondary.'],seo:['Student Engagement Officer — Role Questions','Questions specific to the Student Engagement Officer role at Canberra Primary.'],sso:['SSO cum Receptionist — Role Questions','Questions specific to the Student Support Officer cum Receptionist role at Chua Chu Kang Secondary.']};
+  if(T[r]){document.getElementById('rolePageTitle').textContent=T[r][0];document.getElementById('rolePageSub').textContent=T[r][1];}
+}
+
+function show(id){const el=document.getElementById(id);if(el)el.classList.add('show');}
+function hide(id){const el=document.getElementById(id);if(el)el.classList.remove('show');}
+
+document.addEventListener('change',e=>{
+  if(e.target.type==='radio'){[...document.querySelectorAll(`input[name="${e.target.name}"]`)].forEach(p=>{p.closest('.pill')?.classList.toggle('on',p.checked);});}
+  if(e.target.type==='checkbox'&&e.target.closest('.pill'))e.target.closest('.pill').classList.toggle('on',e.target.checked);
+});
+
+const RATINGS={
+  'rr-adobe':[['Adobe Premiere Pro','adobe_premiere'],['Adobe After Effects','adobe_ae'],['Adobe Audition','adobe_audition'],['Adobe Photoshop','adobe_ps'],['Adobe Illustrator','adobe_ai'],['Adobe InDesign','adobe_id']],
+  'rr-apple':[['iMovie','apple_imovie'],['Final Cut Pro','apple_fcp'],['GarageBand','apple_gb'],['Logic Pro','apple_logic'],['Motion','apple_motion']],
+  'rr-other':[['Canva','tool_canva'],['Microsoft 365','tool_m365'],['Google Workspace / Google Classroom','tool_google']],
+  'rr-sso':[['Microsoft Office (Word / Excel)','prof_msoffice'],['WhatsApp Chat (professional use)','prof_whatsapp']]
+};
+function buildRatings(){
+  Object.entries(RATINGS).forEach(([cid,items])=>{
+    const wrap=document.getElementById(cid);if(!wrap)return;wrap.innerHTML='';
+    items.forEach(([label,name])=>{
+      const row=document.createElement('div');row.className='rating-row';
+      const lbl=document.createElement('span');lbl.className='rating-lbl';lbl.textContent=label;
+      const btns=document.createElement('div');btns.className='r-btns';
+      for(let i=1;i<=5;i++){
+        const b=document.createElement('div');b.className='r-btn';b.textContent=i;
+        b.addEventListener('click',()=>{
+          btns.querySelectorAll('.r-btn').forEach((rb,idx)=>rb.classList.toggle('on',idx<i));
+          let h=document.getElementById('hid_'+name);
+          if(!h){h=document.createElement('input');h.type='hidden';h.id='hid_'+name;h.name='rating_'+name;document.getElementById('mainForm').appendChild(h);}
+          h.value=i+'/5';
+        });
+        btns.appendChild(b);
+      }
+      row.appendChild(lbl);row.appendChild(btns);wrap.appendChild(row);
+    });
+  });
+}
+
+document.getElementById('mainForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!validate(8))return;
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent='Submitting…';
+  try{
+    const res=await fetch(this.action,{method:'POST',body:new FormData(this),headers:{Accept:'application/json'}});
+    if(res.ok){
+      this.style.display='none';
+      document.getElementById('successPage').style.display='block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    } else {btn.disabled=false;btn.textContent='Submit Application ✓';alert('Submission failed. Please try again.');}
+  } catch{btn.disabled=false;btn.textContent='Submit Application ✓';alert('Network error. Please check your connection.');}
+});
+
+const dd=document.querySelector('[name="declaration_date"]');if(dd)dd.value=new Date().toISOString().split('T')[0];
+buildSteps();buildRatings();syncSteps(1);
+</script>
+</body>
+</html>
